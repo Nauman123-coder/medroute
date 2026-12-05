@@ -82,7 +82,10 @@ async function DoctorsContent({
           className={field}
         />
 
-        <button type="submit" className="rounded bg-white px-4 py-2 text-sm font-medium text-black">
+        <button
+          type="submit"
+          className="rounded bg-white px-4 py-2 text-sm font-medium text-black"
+        >
           Apply
         </button>
         <Link href="/doctors" className="py-2 text-sm text-gray-400 underline">
@@ -96,7 +99,11 @@ async function DoctorsContent({
       <ul className="space-y-4">
         {rows.map((r) => (
           <li key={r.id} className="rounded-lg border border-gray-700 p-4">
-            <h2 className="text-lg font-semibold">{r.doctors.full_name}</h2>
+            <h2 className="text-lg font-semibold">
+              <Link href={`/doctors/${r.id}`} className="hover:underline">
+                {r.doctors.full_name}
+              </Link>
+            </h2>
             <p className="text-sm text-gray-400">
               {r.doctors.specialties.name} · {r.doctors.qualifications} ·{" "}
               {r.doctors.years_experience} yrs
