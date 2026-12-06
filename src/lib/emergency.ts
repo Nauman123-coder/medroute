@@ -74,7 +74,7 @@ export type EmergencyResult =
   | { isEmergency: false }
   | { isEmergency: true; category: EmergencyCategory; matched: string; message: string };
 
-const EMERGENCY_MESSAGE =
+export const EMERGENCY_MESSAGE =
   "What you describe may be a medical emergency. Do not wait for an appointment. " +
   "Call Rescue 1122 now or go to the nearest hospital emergency department. " +
   "If someone is with you, ask them to help you right away.";
