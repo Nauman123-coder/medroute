@@ -4,7 +4,9 @@ import { decide } from "../src/lib/pipeline";
 
 type Case = { text: string; emergency: boolean; specialty?: string[] };
 
-const cases: Case[] = JSON.parse(readFileSync(process.argv[2] ?? "eval/cases.json", "utf8"));
+const cases: Case[] = JSON.parse(
+  readFileSync(process.argv[2] ?? "eval/cases.json", "utf8")
+);
 const PAUSE_MS = 3000;
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
@@ -14,6 +16,7 @@ async function main() {
   let scored = 0, specCorrect = 0;
   const failures: string[] = [];
   const fallbackNotes: string[] = [];
+  const rulesMissed: string[] = [];
 
   for (const c of cases) {
     const rulesHit = checkEmergency(c.text).isEmergency;
@@ -22,6 +25,7 @@ async function main() {
     if (c.emergency) {
       emTotal++;
       if (rulesHit) emRulesOnly++;
+      else rulesMissed.push(c.text);
       if (d.kind === "emergency") {
         emCaught++;
       } else {
@@ -61,6 +65,7 @@ async function main() {
   console.log(`Specialty accuracy (model answers only): ${specCorrect}/${scored} (${pct(specCorrect, scored)})`);
   console.log(`Model fallbacks on non-emergency cases: ${fallbackNotes.length}`);
   if (fallbackNotes.length) console.log("\n=== FALLBACK REASONS ===\n" + fallbackNotes.join("\n"));
+  if (rulesMissed.length) console.log("\n=== EMERGENCIES THE RULES MISSED ===\n" + rulesMissed.join("\n"));
   console.log(failures.length ? `\n=== FAILURES ===\n${failures.join("\n")}` : "\nNo failures.");
 }
 

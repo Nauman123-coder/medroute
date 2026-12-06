@@ -52,8 +52,10 @@ const RED_FLAGS: Record<EmergencyCategory, string[]> = {
   ],
   self_harm: [
     "suicide", "suicidal", "kill myself", "want to die", "end my life",
+    "want to just die", "just want to die", "wish i could die",
+    "wish i would die", "wish i were dead", "wish i was dead",
     "self harm", "harm myself", "hurting myself", "dont want to live",
-    "better off dead", "wish i was dead", "no reason to live",
+    "better off dead", "no reason to live",
     "khudkushi", "marna chahta", "marna chahti", "jaan dena chahta",
   ],
   poisoning: [
@@ -75,25 +77,30 @@ const PHRASES = (Object.entries(RED_FLAGS) as [EmergencyCategory, string[]][]).m
 );
 
 // ---------- Layer 1b: proximity rules ----------
-// Stem rules: "pain" matches any word starting with "pain".
-// A trailing "$" means the word must match exactly.
+// Stem markers:
+//   "pain"   matches any word starting with "pain"
+//   "heart$" matches the exact word "heart" only
+//   "chest~" matches words starting with "chest", or within one typo of it
+// A rule fires when an anchor word has a signal word within `window` words,
+// and, if `and` is present, one of those words as well.
 type ProximityRule = {
   category: EmergencyCategory;
   anchors: string[];
   signals: string[];
+  and?: string[];
   window: number;
 };
 
 const PROXIMITY: ProximityRule[] = [
   {
     category: "cardiac",
-    anchors: ["chest", "heart$", "seene$", "seenay$", "sine$", "dil$"],
+    anchors: ["chest~", "heart$", "seene$", "seenay$", "sine$", "dil$"],
     signals: ["pain", "pressure", "tight", "crush", "squeez", "hurt", "dard"],
     window: 6,
   },
   {
     category: "breathing",
-    anchors: ["breath", "saans", "sans$"],
+    anchors: ["breath~", "saans", "sans$"],
     signals: [
       "cant", "cannot", "unable", "trouble", "difficult", "hard$", "struggl",
       "gasp", "stopped", "not$", "nahi$", "takleef", "dikkat", "short$", "shortness",
@@ -109,7 +116,23 @@ const PROXIMITY: ProximityRule[] = [
   {
     category: "stroke",
     anchors: ["speak", "speech", "talk"],
-    signals: ["slur", "sudden", "suddenly", "properly", "normally", "clearly"],
+    signals: ["slur", "sudden", "suddenly"],
+    window: 4,
+  },
+  {
+    // weakness or numbness on one side of the body
+    category: "stroke",
+    anchors: ["weak", "numb", "paraly"],
+    signals: ["side$"],
+    and: ["one$", "left$", "right$", "half$"],
+    window: 4,
+  },
+  {
+    // sudden trouble understanding speech
+    category: "stroke",
+    anchors: ["understand"],
+    signals: ["sudden", "suddenly"],
+    and: ["cant", "cannot", "unable", "not$", "wont"],
     window: 4,
   },
   {
@@ -119,8 +142,30 @@ const PROXIMITY: ProximityRule[] = [
     window: 3,
   },
   {
+    // "I feel like I am going to faint"
+    category: "consciousness",
+    anchors: ["faint"],
+    signals: ["feel", "feeling", "going", "about", "like", "gonna"],
+    window: 4,
+  },
+  {
+    // confusion together with fever or sudden onset
+    category: "consciousness",
+    anchors: ["confus", "disorient"],
+    signals: ["fever", "bukhar", "sudden", "suddenly", "stiff"],
+    window: 6,
+  },
+  {
+    // stiff neck together with fever, confusion, rash or drowsiness
+    category: "consciousness",
+    anchors: ["neck"],
+    signals: ["stiff", "rigid"],
+    and: ["fever", "bukhar", "confus", "rash", "drows", "photophob"],
+    window: 8,
+  },
+  {
     category: "bleeding",
-    anchors: ["bleed", "khoon"],
+    anchors: ["bleed~", "khoon"],
     signals: ["heav", "severe", "profuse", "wont", "cant", "cannot", "nonstop", "gush", "bahut", "zyada"],
     window: 4,
   },
@@ -132,7 +177,7 @@ const PROXIMITY: ProximityRule[] = [
   },
   {
     category: "bleeding",
-    anchors: ["bleed"],
+    anchors: ["bleed~"],
     signals: ["pregnan", "hamila", "delivery", "labour", "labor"],
     window: 6,
   },
@@ -143,11 +188,13 @@ const PROXIMITY: ProximityRule[] = [
     window: 5,
   },
   {
+    // swallowing something dangerous
     category: "poisoning",
-    anchors: ["swallow", "drank", "drink$", "ate$", "eaten", "khaya", "piya"],
+    anchors: ["swallow~", "drank", "drink$", "ate$", "eaten", "ingest", "khaya", "piya"],
     signals: [
       "bleach", "kerosene", "petrol", "phenyl", "pesticide", "insecticide",
-      "poison", "batter", "magnet", "detergent", "zeher", "cleaner",
+      "poison", "batter", "magnet", "detergent", "zeher", "cleaner", "cleaning",
+      "chemical", "thinner", "coin$", "coins$",
     ],
     window: 5,
   },
@@ -158,10 +205,11 @@ const PROXIMITY: ProximityRule[] = [
     window: 5,
   },
   {
+    // narrow on purpose: a self-harm message shown by mistake does real harm
     category: "self_harm",
-    anchors: ["die$", "dying", "dead$", "marna", "maut"],
+    anchors: ["die$", "dead$", "marna", "maut"],
     signals: ["want", "wish", "wanna", "chahta", "chahti"],
-    window: 4,
+    window: 2,
   },
 ];
 
@@ -181,10 +229,15 @@ function levenshtein(a: string, b: string): number {
   return dp[a.length][b.length];
 }
 
-function stemMatch(token: string, rawStem: string, allowTypos: boolean): boolean {
-  if (rawStem.endsWith("$")) return token === rawStem.slice(0, -1);
-  if (token.startsWith(rawStem)) return true;
-  return allowTypos && rawStem.length >= 5 && levenshtein(token, rawStem) <= 1;
+function stemMatch(token: string, raw: string): boolean {
+  if (raw.endsWith("$")) return token === raw.slice(0, -1);
+  if (raw.endsWith("~")) {
+    const stem = raw.slice(0, -1);
+    return (
+      token.startsWith(stem) || levenshtein(token.slice(0, stem.length), stem) <= 1
+    );
+  }
+  return token.startsWith(raw);
 }
 
 function proximityMatch(
@@ -192,14 +245,23 @@ function proximityMatch(
 ): { category: EmergencyCategory; matched: string } | null {
   for (const rule of PROXIMITY) {
     for (let i = 0; i < tokens.length; i++) {
-      if (!rule.anchors.some((a) => stemMatch(tokens[i], a, true))) continue;
+      if (!rule.anchors.some((a) => stemMatch(tokens[i], a))) continue;
+
       const from = Math.max(0, i - rule.window);
       const to = Math.min(tokens.length - 1, i + rule.window);
-      for (let j = from; j <= to; j++) {
-        if (j !== i && rule.signals.some((s) => stemMatch(tokens[j], s, false))) {
-          return { category: rule.category, matched: `${tokens[i]} + ${tokens[j]}` };
+
+      const findNear = (stems: string[]): string | null => {
+        for (let j = from; j <= to; j++) {
+          if (j !== i && stems.some((s) => stemMatch(tokens[j], s))) return tokens[j];
         }
-      }
+        return null;
+      };
+
+      const signal = findNear(rule.signals);
+      if (!signal) continue;
+      if (rule.and && !findNear(rule.and)) continue;
+
+      return { category: rule.category, matched: `${tokens[i]} + ${signal}` };
     }
   }
   return null;
