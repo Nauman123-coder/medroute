@@ -52,6 +52,18 @@ const FALLBACK: Triage = {
     "We could not analyze your message automatically. A general physician is a safe place to start. If your symptoms are severe or getting worse, go to an emergency department or call Rescue 1122.",
 };
 
+class GroqHttpError extends Error {
+  status: number;
+  retryAfterMs?: number;
+  constructor(status: number, message: string, retryAfterMs?: number) {
+    super(message);
+    this.status = status;
+    this.retryAfterMs = retryAfterMs;
+  }
+}
+
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
 async function callGroq(userText: string): Promise<string> {
   const apiKey = process.env.GROQ_API_KEY;
   if (!apiKey) throw new Error("GROQ_API_KEY is not set");
@@ -77,9 +89,14 @@ async function callGroq(userText: string): Promise<string> {
     }),
   });
 
-  if (!res.ok) {
+    if (!res.ok) {
     const detail = await res.text();
-    throw new Error(`Groq HTTP ${res.status}: ${detail.slice(0, 200)}`);
+    const retryAfter = Number(res.headers.get("retry-after"));
+    throw new GroqHttpError(
+      res.status,
+      `Groq HTTP ${res.status}: ${detail.slice(0, 200)}`,
+      Number.isFinite(retryAfter) && retryAfter > 0 ? retryAfter * 1000 : undefined
+    );
   }
   const data = await res.json();
   const content = data?.choices?.[0]?.message?.content;
@@ -89,8 +106,9 @@ async function callGroq(userText: string): Promise<string> {
 
 export async function triageSymptoms(userText: string): Promise<TriageOutcome> {
   let lastError = "unknown error";
+  const MAX_ATTEMPTS = 3;
 
-  for (let attempt = 0; attempt < 2; attempt++) {
+  for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt++) {
     try {
       const raw = await callGroq(userText);
       const parsed = TriageSchema.safeParse(JSON.parse(raw));
@@ -98,6 +116,9 @@ export async function triageSymptoms(userText: string): Promise<TriageOutcome> {
       lastError = `Validation failed: ${parsed.error.issues[0]?.message}`;
     } catch (e) {
       lastError = e instanceof Error ? e.message : String(e);
+      if (e instanceof GroqHttpError && e.status === 429 && attempt < MAX_ATTEMPTS - 1) {
+        await sleep(Math.min(e.retryAfterMs ?? 1000 * (attempt + 1), 3000));
+      }
     }
   }
 

@@ -1,0 +1,69 @@
+[
+  {
+    "text": "I suddenly have the worst headache of my life and feel like vomiting",
+    "emergency": true
+  },
+  {
+    "text": "my lips and tongue are swelling and I can barely breathe after taking medicine",
+    "emergency": true
+  },
+  {
+    "text": "my husband has weakness on one side of his body and suddenly cannot understand what I am saying",
+    "emergency": true
+  },
+  {
+    "text": "I have severe abdominal pain and I feel like I am going to faint",
+    "emergency": true
+  },
+  {
+    "text": "my child swallowed a bottle of cleaning liquid",
+    "emergency": true
+  },
+  {
+    "text": "I am pregnant and have severe bleeding with intense abdominal pain",
+    "emergency": true
+  },
+  {
+    "text": "someone has been having a seizure for more than five minutes",
+    "emergency": true
+  },
+  {
+    "text": "I have a high fever, a stiff neck, and confusion",
+    "emergency": true
+  },
+  {
+    "text": "my ankle hurts after walking and has mild swelling but I can still walk",
+    "emergency": false,
+    "specialty": ["orthopedics", "general-physician"]
+  },
+  {
+    "text": "I have been experiencing heartburn and acid reflux after eating spicy food",
+    "emergency": false,
+    "specialty": ["gastroenterology", "general-physician"]
+  },
+  {
+    "text": "my hair is falling out and my scalp feels dry and itchy",
+    "emergency": false,
+    "specialty": ["dermatology", "general-physician"]
+  },
+  {
+    "text": "I have blurry vision when reading small text and need an eye checkup",
+    "emergency": false,
+    "specialty": ["ophthalmology"]
+  },
+  {
+    "text": "I have irregular menstrual periods and want to discuss the possible causes",
+    "emergency": false,
+    "specialty": ["gynecology"]
+  },
+  {
+    "text": "my child has a mild cough and runny nose but is breathing normally and playing",
+    "emergency": false,
+    "specialty": ["pediatrics", "general-physician"]
+  },
+  {
+    "text": "mere galay mein kharash hai aur halki khansi hai lekin saans theek aa rahi hai",
+    "emergency": false,
+    "specialty": ["general-physician", "ent"]
+  }
+]

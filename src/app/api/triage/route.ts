@@ -1,6 +1,5 @@
 import { NextResponse } from "next/server";
-import { checkEmergency, EMERGENCY_MESSAGE } from "@/lib/emergency";
-import { triageSymptoms } from "@/lib/triage";
+import { decide } from "@/lib/pipeline";
 
 const MIN_LEN = 3;
 const MAX_LEN = 1000;
@@ -21,22 +20,12 @@ export async function POST(request: Request) {
     );
   }
 
-  // Layer 1: rules, no model involved
-  const rule = checkEmergency(text);
-  if (rule.isEmergency) {
-    return NextResponse.json({ kind: "emergency", message: rule.message });
+  const d = await decide(text);
+
+  if (d.kind === "emergency") {
+    return NextResponse.json({ kind: "emergency", message: d.message });
   }
 
-  // Layer 2: the model, validated by Zod inside triageSymptoms
-  const outcome = await triageSymptoms(text);
-  if (outcome.source === "fallback") {
-    console.error("Triage fallback:", outcome.reason);
-  }
-
-  const t = outcome.triage;
-  if (outcome.source === "model" && (t.red_flag || t.urgency === "emergency")) {
-    return NextResponse.json({ kind: "emergency", message: EMERGENCY_MESSAGE });
-  }
-
-  return NextResponse.json({ kind: "result", source: outcome.source, triage: t });
+  if (d.reason) console.error("Triage fallback:", d.reason);
+  return NextResponse.json({ kind: "result", source: d.source, triage: d.triage });
 }

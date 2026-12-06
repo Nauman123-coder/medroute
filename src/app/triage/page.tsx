@@ -105,8 +105,10 @@ export default function TriagePage() {
       {result?.kind === "result" && (
         <section className="mt-6 rounded-lg border border-gray-700 p-4">
           {result.source === "fallback" && (
-            <p className="mb-3 text-sm text-yellow-500">
-              We could not analyze your message automatically, so this is a general suggestion.
+            <p className="mb-3 rounded border border-yellow-700 p-3 text-sm text-yellow-500">
+                We could not analyze your message automatically, so this is only a general
+                suggestion. If your symptoms are severe, sudden, or getting worse, call
+                Rescue 1122 or go to the nearest emergency department.
             </p>
           )}
           <p className="text-sm text-gray-400">Suggested specialty</p>
