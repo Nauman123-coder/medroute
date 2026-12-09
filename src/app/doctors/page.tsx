@@ -130,7 +130,11 @@ export default function DoctorsPage({
 }) {
   return (
     <main className="mx-auto max-w-2xl p-6">
-      <h1 className="mb-6 text-2xl font-bold">Doctors in Islamabad</h1>
+      <h1 className="mb-2 text-2xl font-bold">Doctors in Islamabad</h1>
+        <p className="mb-6 text-sm text-gray-500">
+          Test version with sample listings. Fees and timings can change, so
+          always confirm with the hospital before visiting.
+        </p>
       <Suspense fallback={<p>Loading doctors...</p>}>
         <DoctorsContent searchParams={searchParams} />
       </Suspense>
