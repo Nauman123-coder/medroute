@@ -17,14 +17,14 @@ type Row = {
   hospitals: { name: string; area: string };
 };
 
-type Params = { specialty?: string; area?: string; maxFee?: string };
+type Params = { specialty?: string; area?: string; maxFee?: string; sort?: string };
 
 async function DoctorsContent({
   searchParams,
 }: {
   searchParams: Promise<Params>;
 }) {
-  const { specialty, area, maxFee } = await searchParams;
+  const { specialty, area, maxFee, sort } = await searchParams;
   const supabase = await createClient();
 
   const [{ data: specs }, { data: hosp }] = await Promise.all([
@@ -38,7 +38,7 @@ async function DoctorsContent({
     .select(
       "id, fee_pkr, days, start_time, end_time, doctors!inner(full_name, qualifications, years_experience, specialties!inner(name, slug)), hospitals!inner(name, area)"
     )
-    .order("fee_pkr");
+    .order("fee_pkr", { ascending: sort !== "fee_desc" });
 
   if (specialty) query = query.eq("doctors.specialties.slug", specialty);
   if (area) query = query.eq("hospitals.area", area);
@@ -48,6 +48,13 @@ async function DoctorsContent({
 
   const { data, error } = await query;
   const rows = (data ?? []) as unknown as Row[];
+
+  if (sort === "experience") {
+    rows.sort(
+      (a, b) =>
+        (b.doctors.years_experience ?? 0) - (a.doctors.years_experience ?? 0)
+    );
+  }
 
   const field = "rounded border border-gray-700 bg-black p-2 text-sm";
 
@@ -88,6 +95,12 @@ async function DoctorsContent({
         >
           Apply
         </button>
+
+          <select name="sort" defaultValue={sort ?? "fee_asc"} className={field}>
+            <option value="fee_asc">Fee: low to high</option>
+            <option value="fee_desc">Fee: high to low</option>
+            <option value="experience">Most experienced</option>
+          </select>
         <Link href="/doctors" className="py-2 text-sm text-gray-400 underline">
           Reset
         </Link>
