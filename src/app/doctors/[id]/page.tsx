@@ -85,12 +85,12 @@ async function DetailContent({ params }: { params: Promise<{ id: string }> }) {
         <p className="mt-1 font-medium">Fee: PKR {d.fee_pkr}</p>
       </section>
 
-      <button
-        disabled
-        className="mt-6 cursor-not-allowed rounded bg-gray-700 px-4 py-2 text-sm text-gray-400"
-      >
-        Request appointment (coming on Day 5)
-      </button>
+        <Link
+            href={`/book/${d.id}`}
+            className="mt-6 inline-block rounded bg-white px-4 py-2 text-sm font-medium text-black"
+          >
+            Request appointment
+        </Link>
     </>
   );
 }
