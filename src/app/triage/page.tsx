@@ -91,6 +91,15 @@ export default function TriagePage() {
         >
           {loading ? "Checking..." : "Find the right doctor"}
         </button>
+
+            <p className="mt-2 text-xs text-gray-500">
+            Your description is sent to an AI service to suggest a specialty and is
+            not saved by Medroute. Please do not include your name, phone number,
+            or address.{" "}
+            <Link href="/privacy" className="underline">
+              Privacy notice
+            </Link>
+            </p>
       </form>
 
       {error && <p className="mt-4 text-sm text-red-500">{error}</p>}

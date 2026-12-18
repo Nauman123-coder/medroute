@@ -20,9 +20,13 @@ export default function LoginPage() {
     const { error } = await supabase.auth.signInWithPassword({ email, password });
     setLoading(false);
 
-    if (error) {
-      // Same message for every failure, so the form never reveals which emails are registered.
-      setError("Incorrect email or password.");
+        if (error) {
+      console.error("Login failed:", error.code, error.message);
+      setError(
+        error.code === "email_not_confirmed"
+          ? "Please confirm your email first, then log in."
+          : "Incorrect email or password."
+      );
       return;
     }
     const next = new URLSearchParams(window.location.search).get("next");

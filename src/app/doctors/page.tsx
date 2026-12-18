@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
+import { connection } from "next/server";
 
 type Row = {
   id: string;
@@ -24,6 +25,7 @@ async function DoctorsContent({
 }: {
   searchParams: Promise<Params>;
 }) {
+  await connection();
   const { specialty, area, maxFee, sort } = await searchParams;
   const supabase = await createClient();
 

@@ -37,8 +37,11 @@ export default function Home() {
         department.
       </p>
       <p className="mt-3 text-xs text-gray-500">
-        Test version. All doctors and hospitals shown are sample data.
+      Test version. All doctors and hospitals shown are sample data.{" "}
       </p>
+        <Link href="/privacy" className="underline">
+          Privacy
+        </Link>
     </main>
   );
 }
