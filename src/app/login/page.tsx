@@ -21,7 +21,7 @@ export default function LoginPage() {
     setLoading(false);
 
         if (error) {
-      console.error("Login failed:", error.code, error.message);
+      
       setError(
         error.code === "email_not_confirmed"
           ? "Please confirm your email first, then log in."
@@ -67,6 +67,11 @@ export default function LoginPage() {
         </button>
       </form>
       {error && <p className="mt-4 text-sm text-red-500">{error}</p>}
+      <p className="mt-4 text-sm text-gray-400">
+        <Link href="/forgot-password" className="underline">
+          Forgot your password?
+        </Link>
+      </p>
       <p className="mt-6 text-sm text-gray-400">
         New here?{" "}
         <Link href="/signup" className="underline">
