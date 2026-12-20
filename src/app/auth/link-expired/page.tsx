@@ -5,7 +5,9 @@ export default function LinkExpiredPage() {
     <main className="mx-auto max-w-md p-6">
       <h1 className="text-2xl font-bold">This link is no longer valid</h1>
       <p className="mt-3 text-sm text-gray-400">
-        Email links expire or can only be used once. Request a new one.
+        Email links expire or can only be used once. If you were confirming your
+        email, it may already be confirmed, so try logging in. Otherwise,
+        request a new link.
       </p>
       <div className="mt-6 flex gap-3">
         <Link href="/forgot-password"
