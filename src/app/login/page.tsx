@@ -67,10 +67,9 @@ export default function LoginPage() {
         </button>
       </form>
       {error && <p className="mt-4 text-sm text-red-500">{error}</p>}
-      <p className="mt-4 text-sm text-gray-400">
-        <Link href="/forgot-password" className="underline">
-          Forgot your password?
-        </Link>
+      <p className="mt-4 text-xs text-gray-500">
+        Forgot your password? Message the person who invited you, and they will
+        reset your account.
       </p>
       <p className="mt-6 text-sm text-gray-400">
         New here?{" "}
