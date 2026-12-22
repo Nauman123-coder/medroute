@@ -28,7 +28,16 @@ export default function Home() {
         >
           Browse all doctors
         </Link>
+
+        <Link
+          href="/doctor"
+          className="rounded border border-gray-600 px-5 py-3 text-sm font-medium"
+        >
+          I am a doctor
+        </Link>
       </div>
+
+
 
       <p className="mt-10 rounded border border-gray-700 p-3 text-xs text-gray-400">
         Medroute suggests which type of doctor to see. It does not diagnose

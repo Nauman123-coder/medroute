@@ -40,6 +40,13 @@ async function AccountContent() {
         >
           My appointments
         </Link>
+
+        <Link
+          href="/doctor"
+          className="rounded border border-gray-600 px-4 py-2 text-sm"
+        >
+          Doctor area
+        </Link>
         <LogoutButton />
       </div>
     </>
