@@ -47,6 +47,15 @@ async function AccountContent() {
         >
           Doctor area
         </Link>
+
+        {profile?.role === "admin" && (
+          <Link
+            href="/admin"
+            className="rounded border border-gray-600 px-4 py-2 text-sm"
+          >
+            Admin
+          </Link>
+        )}
         <LogoutButton />
       </div>
     </>
